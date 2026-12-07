@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, CheckSquare, ChevronDown, ChevronUp, ExternalLink, Globe, Mail, Plus, RefreshCw, Search, ShieldCheck, Sparkles, Square, Users } from 'lucide-react';
+import { AlertCircle, CheckSquare, ChevronDown, ChevronUp, ExternalLink, Globe, Mail, Plus, RefreshCw, Search, Sparkles, Square, Users } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '@/api/client';
 import { Badge, Button, Dialog, Input, Select } from '@/components/ui/Primitives';
 import { useToast } from '@/contexts/AppContexts';
+import { openSingleTab } from '@/lib/utils';
 import type { Contact, ContactRelationshipType, DiscoverContactsResponse, DiscoveredContact, FailedCapturedProfile, ResolveDomainResponse } from '@/types/api';
 
 export function ReferralAgentModal({
@@ -160,7 +161,7 @@ export function ReferralAgentModal({
       });
 
       toast({
-        title: `Extension capture: ${incomingSucceeded.length} verified, ${incomingFailed.length} failed`,
+        title: `Extension capture: ${incomingSucceeded.length} contact${incomingSucceeded.length === 1 ? '' : 's'} received`,
         description: payload.detectedPattern
           ? `${payload.companyName} · Pattern: ${payload.detectedPattern}`
           : `Company: ${payload.companyName}`,
@@ -284,7 +285,7 @@ export function ReferralAgentModal({
   const openOfficialWebsiteSearchTab = () => {
     const comp = companyName.trim() || 'Company';
     const q = `"${comp}" official website (contact OR support OR sales email)`;
-    window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
+    openSingleTab(`https://www.google.com/search?q=${encodeURIComponent(q)}`);
   };
 
   const openGoogleSearchTab = () => {
@@ -293,13 +294,13 @@ export function ReferralAgentModal({
       ? `("Manager" OR "Recruiter" OR "HR" OR "${defaultJobTitle}")`
       : `("Engineering Manager" OR "Recruiter" OR "HR" OR "Software Engineer")`;
     const q = `site:linkedin.com/in "${comp}" ${roleClause}`;
-    window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
+    openSingleTab(`https://www.google.com/search?q=${encodeURIComponent(q)}`);
   };
 
   const openLinkedInSearchTab = () => {
     const comp = companyName.trim() || 'Company';
     const kw = `${comp} ${defaultJobTitle || 'Recruiter Manager'}`.trim();
-    window.open(`https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(kw)}`, '_blank', 'noopener,noreferrer');
+    openSingleTab(`https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(kw)}`);
   };
 
   const toggleSelect = (email: string) => {
@@ -515,33 +516,15 @@ export function ReferralAgentModal({
               <span>
                 Domain: <strong>{result.resolvedDomain || 'Unknown'}</strong>
               </span>
-              {result.hasValidMxRecords && (
-                <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 gap-1 dark:bg-emerald-950/60 dark:text-emerald-300">
-                  <ShieldCheck className="h-3 w-3" /> DNS MX Valid
-                </Badge>
-              )}
               {result.detectedPattern && (
                 <Badge className="font-mono text-[11px] bg-card">
                   Pattern: {result.detectedPattern}{result.patternSource ? ` (${result.patternSource})` : ''}
                 </Badge>
               )}
-              {result.smtpStatus && (
-                <Badge
-                  className={`text-[11px] bg-card ${
-                    result.smtpStatus === 'Verified'
-                      ? 'border-emerald-300 text-emerald-700 dark:text-emerald-300'
-                      : result.smtpStatus === 'CatchAll'
-                      ? 'border-amber-300 text-amber-700 dark:text-amber-300'
-                      : 'text-muted-foreground'
-                  }`}
-                >
-                  SMTP: {result.smtpStatus}
-                </Badge>
-              )}
               <span className="text-muted-foreground">Sources: {result.sourcesChecked.join(' · ')}</span>
             </div>
             <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-              {contacts.length} succeeded{failedContacts.length > 0 ? ` · ${failedContacts.length} failed` : ''}
+              {contacts.length} contact{contacts.length === 1 ? '' : 's'}
             </span>
           </div>
         )}
@@ -662,15 +645,6 @@ export function ReferralAgentModal({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-semibold">{c.name}</span>
                         <Badge className="text-[10px]">{c.roleCategory}</Badge>
-                        <Badge
-                          className={`text-[10px] ${
-                            c.emailIsPatternSuggestion
-                              ? 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300'
-                              : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300'
-                          }`}
-                        >
-                          {c.verificationStatus}
-                        </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground truncate">{c.role} · {c.source}</p>
                     </div>

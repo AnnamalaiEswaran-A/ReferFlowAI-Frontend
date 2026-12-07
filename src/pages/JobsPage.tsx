@@ -39,7 +39,7 @@ import {
   Select,
 } from '@/components/ui/Primitives';
 import { useToast } from '@/contexts/AppContexts';
-import { formatLocalDate, formatRelativeTime } from '@/lib/utils';
+import { formatLocalDate, formatRelativeTime, openSingleTab } from '@/lib/utils';
 import type { Contact, DiscoveredJob, Job } from '@/types/api';
 
 type ActionTarget =
@@ -178,7 +178,7 @@ export function JobsPage() {
         portals: selectedGooglePortals.length > 0 ? selectedGooglePortals : DEFAULT_GOOGLE_PORTALS,
       });
       setGoogleSearchMeta(res);
-      window.open(res.googleSearchUrl, '_blank', 'noopener,noreferrer');
+      openSingleTab(res.googleSearchUrl);
       toast({
         title: 'Opened Google Search (Past Week Jobs)',
         description: 'Click the ReferFlow Capture extension on that Google tab to import the jobs here.',
@@ -272,11 +272,11 @@ export function JobsPage() {
         }).catch(() => {});
       }
       setActionTarget(null);
-      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      openSingleTab(targetUrl);
       toast({ title: 'Redirected to job posting', description: 'Tracked as Applied in your pipeline.', variant: 'success' });
     } catch {
       setActionTarget(null);
-      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      openSingleTab(targetUrl);
     } finally {
       setBusyAction(false);
     }
@@ -401,11 +401,15 @@ export function JobsPage() {
               On the opened Google tab, click the <strong>ReferFlow Capture</strong> extension → <strong>Capture Visible Jobs</strong> to import them below.
             </p>
           </div>
-          <a href={googleSearchMeta.googleSearchUrl} target="_blank" rel="noreferrer">
-            <Button type="button" size="sm" variant="outline" className="bg-card">
-              <ExternalLink className="h-3.5 w-3.5" /> Re-open Google Tab
-            </Button>
-          </a>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="bg-card"
+            onClick={() => openSingleTab(googleSearchMeta.googleSearchUrl)}
+          >
+            <ExternalLink className="h-3.5 w-3.5" /> Re-open Google Tab
+          </Button>
         </div>
       )}
 
@@ -648,7 +652,7 @@ export function JobsPage() {
                 className="h-8 text-xs shrink-0"
                 onClick={() => {
                   const q = `"${actionTarget.job.companyName}" official website (contact OR support OR sales email)`;
-                  window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
+                  openSingleTab(`https://www.google.com/search?q=${encodeURIComponent(q)}`);
                 }}
               >
                 <Globe className="h-3.5 w-3.5" /> Search Official Website

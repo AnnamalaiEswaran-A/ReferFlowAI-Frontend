@@ -66,3 +66,24 @@ export const CONTACT_STATUS_COLORS: Record<ContactOutreachStatus, string> = {
   NoResponse: 'bg-neutral-100 text-neutral-600 border-neutral-200',
   Bounced: 'bg-red-100 text-red-700 border-red-300 dark:bg-red-950/70 dark:text-red-300 dark:border-red-800',
 };
+
+let reusableBrowserTab: Window | null = null;
+const REUSABLE_TAB_NAME = 'referflow_reusable_tab';
+
+export function openSingleTab(url: string): void {
+  if (!url) return;
+  try {
+    if (reusableBrowserTab && !reusableBrowserTab.closed) {
+      reusableBrowserTab.location.href = url;
+      reusableBrowserTab.focus();
+      return;
+    }
+  } catch {
+    // Fallback to named window.open if cross-origin property access is restricted
+  }
+  const opened = window.open(url, REUSABLE_TAB_NAME);
+  if (opened) {
+    reusableBrowserTab = opened;
+    opened.focus();
+  }
+}
